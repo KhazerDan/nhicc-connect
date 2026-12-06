@@ -3,6 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://www.nhiccag.org">
+  <script>
+    // Warm the destination when a visitor approaches a church navigation link.
+    const warmed = new Set();
+    function warmDestination(event) {
+      const link = event.target.closest?.('header a[href]');
+      if (!link || link.origin !== 'https://www.nhiccag.org' || warmed.has(link.href)) return;
+      warmed.add(link.href);
+      const hint = document.createElement('link');
+      hint.rel = 'prefetch';
+      hint.href = link.href;
+      document.head.append(hint);
+    }
+    document.addEventListener('pointerover', warmDestination, { passive: true });
+    document.addEventListener('focusin', warmDestination);
+    document.addEventListener('touchstart', warmDestination, { passive: true });
+  </script>
   <title>NHICC Connect</title>
   <style>
     * { box-sizing: border-box; }

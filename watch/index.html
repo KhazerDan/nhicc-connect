@@ -109,12 +109,31 @@
     let checking = false;
     let player;
 
-    function pastServices() {
-      // The playlist opens with the scheduled Dec 6 broadcast until this weekend's service ends.
-      const firstVideo = Date.now() < Date.parse('2026-12-06T14:00:00-08:00') ? 'TJX2h0GI4vo' : 'videoseries';
-      frame.src = 'https://www.youtube-nocookie.com/embed/' + firstVideo + '?list=PLCvoph-bhBnNLj_RQziglMms29ENiAflq&playsinline=1';
-      status.textContent = archiveChosen ? 'Past services · Choose a recording from the playlist.' :
-        'Showing recent services. This page will switch when the broadcast starts.';
+    let archiveRequest = 0;
+    async function pastServices() {
+      const request = ++archiveRequest;
+      // Bot commits update the raw manifest immediately, even without a Pages rebuild.
+      let video;
+      for (const source of [
+        'https://raw.githubusercontent.com/KhazerDan/nhicc-connect/main/watch/latest.json',
+        './latest.json'
+      ]) {
+        try {
+          const response = await fetch(source, { cache: 'no-cache', signal: AbortSignal.timeout(5000) });
+          if (!response.ok) continue;
+          const entry = await response.json();
+          if (/^[A-Za-z0-9_-]{11}$/.test(entry.video)) { video = entry.video; break; }
+        } catch { /* Try the published copy when GitHub is unavailable. */ }
+      }
+      if (request !== archiveRequest || (liveId && !archiveChosen)) return;
+      if (!video) {
+        status.textContent = 'The recording could not load. Tap Past Services to try again.';
+        return;
+      }
+      frame.src = 'https://www.youtube-nocookie.com/embed/' + video +
+        '?list=PLCvoph-bhBnNLj_RQziglMms29ENiAflq&playsinline=1&autoplay=' + (archiveChosen ? '1' : '0');
+      status.textContent = archiveChosen ? 'Latest completed service. If playback does not start, tap Play.' :
+        'Showing the latest completed service. This page will switch when the broadcast starts.';
     }
 
     document.querySelector('#past').addEventListener('click', event => {

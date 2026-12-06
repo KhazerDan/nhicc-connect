@@ -1,0 +1,29 @@
+name: Refresh latest completed service
+on:
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/latest-service.py
+      - .github/workflows/latest-service.yml
+permissions:
+  contents: write
+concurrency: latest-service
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: python3 scripts/latest-service.py
+      - name: Publish updated recording
+        run: |
+          if ! git diff --quiet -- watch/latest.json; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add watch/latest.json
+            git commit -m 'Refresh latest completed service'
+            git push origin HEAD:main
+          fi

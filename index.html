@@ -8,36 +8,59 @@
     * { box-sizing: border-box; }
     body { margin: 0; color: #151815; background: white; font: 1rem/1.45 Arial, sans-serif; }
     .wrap { width: min(64rem, 100% - 3rem); margin-inline: auto; }
-    header { border-bottom: 1px solid #dadfd9; }
-    .brand { text-decoration: none; color: inherit; display: flex; align-items: center; padding-block: 1.4rem; gap: .35rem; }
+    .masthead { width: min(72rem, 100% - 2.5rem); margin: auto; padding-block: 2rem; display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
+    .site-menu { display: grid; grid-template-columns: repeat(3,auto); gap: .4rem; }
+    .site-menu a { padding: .65rem .8rem; background: #4d7355; color: white; border: 1px solid #4d7355; text-align: center; font-weight: bold; text-decoration: none; }
+    .site-menu [aria-current] { grid-column: 1 / -1; background: white; color: #47684e; }
+    .social { display: flex; justify-content: center; gap: .55rem; margin-top: .65rem; }
+    .social img { display: block; }
+    .brand { text-decoration: none; color: inherit; display: flex; align-items: center; padding-block: 0; gap: .35rem; }
     .brand img { width: 5.75rem; height: auto; }
-    .brand small { display: block; margin-top: .35rem; color: #38573e; text-decoration: underline; font-size: .82rem; }
-    .brand strong { font-size: .98rem; line-height: 1; text-transform: uppercase; letter-spacing: -.035em; }
+    .brand strong { display: block; font-size: clamp(1rem, 2vw, 1.45rem); line-height: 1; text-transform: uppercase; letter-spacing: -.035em; }
     main { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(2rem,7vw,6rem); padding-block: clamp(3rem,8vw,7rem); }
     .church { width: 100%; height: auto; border: 4px solid #151815; display: block; }
     h1 { font-size: clamp(2.6rem,5vw,4.3rem); line-height: 1; letter-spacing: -.055em; margin: 0 0 .8rem; }
     p { margin: 0; color: #47584b; }
-    nav { display: grid; gap: .7rem; margin-top: 2rem; }
-    nav a { display: flex; align-items: center; justify-content: space-between; padding: .95rem 1.1rem; border: 1px solid #486d50; color: #38573e; font-weight: bold; text-decoration: none; }
-    nav a:first-child { background: #486d50; color: white; }
-    nav a:hover { background: #263f2a; color: white; }
-    nav a:focus-visible { outline: 3px solid #171717; outline-offset: 3px; }
+    main nav { display: grid; gap: .7rem; margin-top: 2rem; }
+    main nav a { display: flex; align-items: center; justify-content: space-between; padding: .95rem 1.1rem; border: 1px solid #486d50; color: #38573e; font-weight: bold; text-decoration: none; }
+    main nav a:first-child { background: #486d50; color: white; }
+    main nav a:hover { background: #263f2a; color: white; }
+    main nav a:focus-visible { outline: 3px solid #171717; outline-offset: 3px; }
     @media (max-width: 42rem) {
+      .masthead { padding-block: .75rem; }
+      .masthead > div { width: 100%; }
+      .site-menu a { font-size: .85rem; padding-inline: .25rem; }
       .wrap { width: min(28rem, 100% - 2.5rem); }
       .brand { padding-block: .85rem; }
       .brand img { width: 4.6rem; }
       main { grid-template-columns: 1fr; gap: 2rem; padding-block: 2rem; }
       section { grid-row: 1; }
-      nav { margin-top: 1.35rem; }
+      main nav { margin-top: 1.35rem; }
     }
   </style>
 </head>
 <body>
   <header>
-    <a class="brand wrap" href="https://www.nhiccag.org/" aria-label="New Hope International Christian Center home">
+    <div class="masthead">
+    <a class="brand" href="https://www.nhiccag.org/" aria-label="New Hope International Christian Center home">
       <img src="https://static.wixstatic.com/media/0839df_83e010df80f04bb6b5c087a5edb82c77~mv2.png/v1/fill/w_200,h_168,al_c,q_85/logo.png" alt="" width="200" height="168">
-      <span><strong>New Hope<br>International<br>Christian Center</strong><small>Back to church home</small></span>
+      <span><strong>New Hope<br>International<br>Christian<br>Center</strong></span>
     </a>
+      <div>
+        <nav class="site-menu" aria-label="Site">
+          <a href="https://www.nhiccag.org/giving">GIVING</a>
+          <a href="https://www.nhiccag.org/events">EVENTS</a>
+          <a href="https://www.nhiccag.org/ministries">MINISTRIES</a>
+          <a href="/" aria-current="page">CONNECT</a>
+        </nav>
+        <nav class="social" aria-label="Social media">
+          <a href="https://www.facebook.com/nhiccag"><img src="https://static.wixstatic.com/media/11062b_366f7fdbcafc4effaeddb0dba92014c1~mv2.png/v1/fill/w_25,h_25,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/11062b_366f7fdbcafc4effaeddb0dba92014c1~mv2.png" alt="Facebook" width="24" height="24"></a>
+          <a href="https://open.spotify.com/show/4JBDdtIOjWhZzZlpD6roxk?si=A4hAK2AITZiYOYTqtbQ-1A&amp;preview=coverart"><img src="https://static.wixstatic.com/media/11062b_76b6d42cdb574d28ba1c78cac5cbc6de~mv2.png/v1/fill/w_25,h_25,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/11062b_76b6d42cdb574d28ba1c78cac5cbc6de~mv2.png" alt="Spotify" width="24" height="24"></a>
+          <a href="https://www.youtube.com/@NewHopeIntCC"><img src="https://static.wixstatic.com/media/11062b_30de4e7217e64dfdadc3ea03beea7b94~mv2.png/v1/fill/w_25,h_25,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/11062b_30de4e7217e64dfdadc3ea03beea7b94~mv2.png" alt="YouTube" width="24" height="24"></a>
+          <a href="https://www.instagram.com/nhiccag?igsh=NGVhN2U2NjQ0Yg%3D%3D&amp;utm_source=qr"><img src="https://static.wixstatic.com/media/11062b_6e9638ad803e4099a6116eb750b5a584~mv2.png/v1/fill/w_25,h_25,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/11062b_6e9638ad803e4099a6116eb750b5a584~mv2.png" alt="Instagram" width="24" height="24"></a>
+        </nav>
+      </div>
+    </div>
   </header>
   <main class="wrap">
     <img class="church" src="https://static.wixstatic.com/media/0839df_2080494b4f7846df80989acfb6b2725b~mv2.jpg/v1/fill/w_780,h_660,al_c,q_82/church.jpg" alt="New Hope’s church and welcome sign on Pioneer Boulevard" width="780" height="660">

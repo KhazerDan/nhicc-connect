@@ -6,7 +6,7 @@
     const width = window.screen.width;
     const zoom = viewport === 320 && width >= 320 && width <= 864 ? viewport / width : 1;
     host.style.zoom = String(zoom);
-    host.style.width = (100 / zoom) + '%';
+    host.style.width = '100%';
   }
   function mount() {
     const logo = document.querySelector('main img[alt="NHICC Logo Big.png"]');

@@ -27,15 +27,3 @@
       .brand img { width: 100px; height: auto; }
     }
  .masthead { text-align: left; font: 16px/1.45 Arial,sans-serif; }
-
-.masthead {
-  background: linear-gradient(to right, rgba(255,255,255,.91), rgba(255,255,255,.36) 44%, rgba(255,255,255,.66)), url("https://connect.nhiccag.org/church-header.png") center 47% / cover no-repeat;
-}
-.brand img { filter: grayscale(1); }
-.ministry-off, .ministry-off small { background-color: white; }
-.social a { background: white; border-radius: 50%; }
-@media (max-width: 54rem) {
-  .masthead {
-    background-image: linear-gradient(to bottom, rgba(255,255,255,.86), rgba(255,255,255,.50) 45%, rgba(255,255,255,.66)), url("https://connect.nhiccag.org/church-header.png");
-  }
-}

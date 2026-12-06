@@ -1,0 +1,29 @@
+* { box-sizing: border-box; }
+@font-face {font-family: 'poppins-semibold'; font-style: normal; font-weight: 700; src: url('https://static.parastorage.com/tag-bundler/api/v1/fonts-cache/googlefont/woff2/s/poppins/v5/aDjpMND83pDErGXlVEr-Sfk_vArhqVIZ0nv9q090hN8.woff2') format('woff2');font-display: swap;
+}
+@font-face {font-family: 'avenir-lt-w01_85-heavy1475544'; font-style: normal; font-weight: 400; src: url('https://static.parastorage.com/fonts/v2/74290729-59ae-4129-87d0-2eec3974dce1/v1/avenir-lt-w05_85-heavy.woff2') format('woff2'); unicode-range: U+0100-012B, U+012E-0130, U+0132-0137, U+0139-0149, U+014C-0151, U+0154-015F, U+0162-0177, U+0179-017C, U+0218-021B, U+02C9, U+02D8-02D9, U+02DB, U+02DD, U+0394, U+03A9, U+03BC, U+03C0, U+1E9E, U+20B9-20BA, U+20BC-20BD, U+2113, U+2126, U+212E, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+2219-221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+F8FF, U+FB01-FB02;font-display: swap;
+}
+    .masthead { position: relative; min-height: 224px; background: white; }
+    .brand { position: absolute; left: max(0px, calc((100% - 1242px) / 2)); top: 10px; display: flex; align-items: flex-start; color: black; text-decoration: none; }
+    .brand img { width: 170px; height: 143px; }
+    .brand strong { display: block; position: relative; margin: 21px 0 0 -31px; font: 700 25px/25px poppins-semibold, Arial, sans-serif; text-transform: uppercase; }
+    .masthead > div { position: absolute; right: max(16px, calc((100% - 1124px) / 2)); top: 38px; width: 460px; }
+    .site-menu { display: grid; grid-template-columns: 80px 150px 88px 118px; gap: 8px; }
+    .site-menu a { display: grid; place-items: center; height: 41px; background: #3f7652; color: white; border: 1px solid #3f7652; font: 16px/1 avenir-lt-w01_85-heavy1475544, Arial, sans-serif; letter-spacing: .05em; text-decoration: none; }
+    .ministry-off { position: relative; display: grid; place-items: center; height: 41px; border: 1px solid #819287; color: #536759; font: 16px avenir-lt-w01_85-heavy1475544,Arial,sans-serif; letter-spacing: .05em; cursor: default; }
+    .ministry-off small { position: absolute; bottom: 100%; right: 0; white-space: nowrap; font: 600 12px/20px Arial,sans-serif; letter-spacing: normal; color: #38573e; }
+    @media(max-width:42rem) { .site-menu { margin-top: 12px; } }
+    .site-menu a.connect-link { grid-column: 1 / -1; }
+    .site-menu a.connect-link, .site-menu a[href$="/watch/"], .site-menu a:hover, .site-menu a:focus-visible { background: white; color: #3f7652; border-color: #1b5b3f; }
+    .social { display: flex; justify-content: center; gap: 5px; margin-top: 13px; }
+    .social img { display: block; width: 25px; height: 25px; }
+    @media (max-width: 54rem) {
+      .masthead { padding: 14px 20px; min-height: 0; display: grid; gap: 12px; justify-items: center; }
+      .site-menu { grid-template-columns: repeat(2,1fr); row-gap: 20px; }
+      .masthead > div { position: static; width: min(460px,100%); }
+      .brand { position: static; align-items: center; }
+      .brand strong { margin: 0 0 0 -12px; font-size: 17px; line-height: 17px; }
+      .wrap { width: min(28rem, 100% - 2.5rem); }
+      .brand img { width: 100px; height: auto; }
+    }
+ .masthead { text-align: left; font: 16px/1.45 Arial,sans-serif; }

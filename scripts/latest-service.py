@@ -20,7 +20,7 @@ def named_values(tree, key):
             yield from named_values(value, key)
 
 
-def latest(html):
+def completed_services(html):
     match = re.search(r'var ytInitialData\s*=\s*', html)
     data, _ = json.JSONDecoder().raw_decode(html[match.end():])
     recordings = []
@@ -34,17 +34,18 @@ def latest(html):
         for label in named_values(item.get('metadata'), 'accessibilityLabel'):
             age = re.fullmatch(r'Streamed (\d+) (second|minute|hour|day|week|month|year)s? ago', label, re.I)
             if age:
-                recordings.append((int(age[1]) * UNITS[age[2].lower()], video))
+                title = item['metadata']['lockupMetadataViewModel']['title']['content']
+                recordings.append((int(age[1]) * UNITS[age[2].lower()], {'video': video, 'title': title}))
                 break
     if not recordings:
         raise RuntimeError('YouTube did not return a dated, completed service')
-    return min(recordings, key=lambda entry: entry[0])[1]
+    return [service for _, service in sorted(recordings, key=lambda entry: entry[0])]
 
 
 if __name__ == '__main__':
     request = Request(f'https://www.youtube.com/playlist?list={PLAYLIST}&hl=en',
                       headers={'User-Agent': 'Mozilla/5.0', 'Accept-Language': 'en-US,en'})
     with urlopen(request, timeout=30) as response:
-        video = latest(response.read().decode())
-    Path('watch/latest.json').write_text(json.dumps({'video': video}) + '\n')
-    print('Completed service:', video)
+        services = completed_services(response.read().decode())
+    Path('watch/latest.json').write_text(json.dumps({'video': services[0]['video'], 'services': services}) + '\n')
+    print('Completed services:', len(services))

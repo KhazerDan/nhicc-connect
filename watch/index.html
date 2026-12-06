@@ -64,6 +64,7 @@
       section { grid-row: 1; }
       main nav { margin-top: 1.35rem; }
     }
+      #service-picker { width: 100%; margin-top: .4rem; padding: .75rem; font: inherit; color: #263f2a; background: white; border: 1px solid #486d50; }
   </style>
 </head>
 <body>
@@ -96,7 +97,11 @@
     <iframe id="service" title="NHICC Sunday service" style="width:100%;aspect-ratio:16/9;min-height:200px;border:0;margin:1.5rem 0" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/live_stream?channel=UCLm5K4UE-mDYoeN4GzCJhMA&amp;enablejsapi=1&amp;origin=https%3A%2F%2Fconnect.nhiccag.org"></iframe>
     <p id="status" aria-live="polite">Waiting for the live service. This page checks automatically.</p>
     <nav aria-label="Service options">
-      <a href="https://www.youtube.com/playlist?list=PLCvoph-bhBnNLj_RQziglMms29ENiAflq" id="past">Past Services</a>
+      <a href="https://www.youtube.com/playlist?list=PLCvoph-bhBnNLj_RQziglMms29ENiAflq" id="past" aria-controls="archive-options" aria-expanded="false">Past Services</a>
+      <div id="archive-options" hidden>
+        <label for="service-picker">Choose a past service</label>
+        <select id="service-picker"></select>
+      </div>
       <a href="https://www.youtube.com/@NewHopeIntCC/live">Watch on YouTube</a>
     </nav>
   </main>
@@ -109,11 +114,22 @@
     let checking = false;
     let player;
 
+    const picker = document.querySelector('#service-picker');
+    const options = document.querySelector('#archive-options');
+    const past = document.querySelector('#past');
+    function playRecording(video) {
+      frame.src = 'https://www.youtube-nocookie.com/embed/' + video +
+        '?list=PLCvoph-bhBnNLj_RQziglMms29ENiAflq&playsinline=1&autoplay=' + (archiveChosen ? '1' : '0');
+      status.textContent = archiveChosen ? 'Past service · ' + picker.selectedOptions[0].text :
+        'Showing the latest completed service. This page will switch when the broadcast starts.';
+    }
+    picker.addEventListener('change', () => playRecording(picker.value));
+
     let archiveRequest = 0;
     async function pastServices() {
       const request = ++archiveRequest;
       // Bot commits update the raw manifest immediately, even without a Pages rebuild.
-      let video;
+      let services;
       for (const source of [
         'https://raw.githubusercontent.com/KhazerDan/nhicc-connect/main/watch/latest.json',
         './latest.json'
@@ -122,25 +138,34 @@
           const response = await fetch(source, { cache: 'no-cache', signal: AbortSignal.timeout(5000) });
           if (!response.ok) continue;
           const entry = await response.json();
-          if (/^[A-Za-z0-9_-]{11}$/.test(entry.video)) { video = entry.video; break; }
+          services = entry.services?.filter(item => /^[A-Za-z0-9_-]{11}$/.test(item.video) && item.title);
+          if (services?.length) break;
         } catch { /* Try the published copy when GitHub is unavailable. */ }
       }
       if (request !== archiveRequest || (liveId && !archiveChosen)) return;
-      if (!video) {
+      if (!services?.length) {
         status.textContent = 'The recording could not load. Tap Past Services to try again.';
         return;
       }
-      frame.src = 'https://www.youtube-nocookie.com/embed/' + video +
-        '?list=PLCvoph-bhBnNLj_RQziglMms29ENiAflq&playsinline=1&autoplay=' + (archiveChosen ? '1' : '0');
-      status.textContent = archiveChosen ? 'Latest completed service. If playback does not start, tap Play.' :
-        'Showing the latest completed service. This page will switch when the broadcast starts.';
+      picker.replaceChildren(...services.map(item => new Option(item.title, item.video)));
+      playRecording(picker.value);
+      if (archiveChosen) {
+        options.hidden = false;
+        past.setAttribute('aria-expanded', 'true');
+        picker.focus();
+      }
     }
 
-    document.querySelector('#past').addEventListener('click', event => {
+    past.addEventListener('click', event => {
       event.preventDefault();
+      if (archiveChosen && picker.length) {
+        options.hidden = !options.hidden;
+        past.setAttribute('aria-expanded', String(!options.hidden));
+        if (!options.hidden) picker.focus();
+        return;
+      }
       archiveChosen = true;
       pastServices();
-      frame.focus();
     });
 
     function activeBroadcast(data) {

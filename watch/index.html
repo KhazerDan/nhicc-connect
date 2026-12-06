@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://www.nhiccag.org">
+  <script>
+    // Warm the destination when a visitor approaches a church navigation link.
+    const warmed = new Set();
+    function warmDestination(event) {
+      const link = event.target.closest?.('header a[href]');
+      if (!link || link.origin !== 'https://www.nhiccag.org' || warmed.has(link.href)) return;
+      warmed.add(link.href);
+      const hint = document.createElement('link');
+      hint.rel = 'prefetch';
+      hint.href = link.href;
+      document.head.append(hint);
+    }
+    document.addEventListener('pointerover', warmDestination, { passive: true });
+    document.addEventListener('focusin', warmDestination);
+    document.addEventListener('touchstart', warmDestination, { passive: true });
+  </script>
+  <title>Watch Online | NHICC</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; color: #151815; background: white; font: 1rem/1.45 Arial, sans-serif; }
+    .wrap { width: min(64rem, 100% - 3rem); margin-inline: auto; }
+@font-face {font-family: 'poppins-semibold'; font-style: normal; font-weight: 700; src: url('https://static.parastorage.com/tag-bundler/api/v1/fonts-cache/googlefont/woff2/s/poppins/v5/aDjpMND83pDErGXlVEr-Sfk_vArhqVIZ0nv9q090hN8.woff2') format('woff2');font-display: swap;
+}
+@font-face {font-family: 'avenir-lt-w01_85-heavy1475544'; font-style: normal; font-weight: 400; src: url('https://static.parastorage.com/fonts/v2/74290729-59ae-4129-87d0-2eec3974dce1/v1/avenir-lt-w05_85-heavy.woff2') format('woff2'); unicode-range: U+0100-012B, U+012E-0130, U+0132-0137, U+0139-0149, U+014C-0151, U+0154-015F, U+0162-0177, U+0179-017C, U+0218-021B, U+02C9, U+02D8-02D9, U+02DB, U+02DD, U+0394, U+03A9, U+03BC, U+03C0, U+1E9E, U+20B9-20BA, U+20BC-20BD, U+2113, U+2126, U+212E, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+2219-221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+F8FF, U+FB01-FB02;font-display: swap;
+}
+    .masthead { position: relative; min-height: 224px; background: white; }
+    .brand { position: absolute; left: max(-20px, calc(40% - 450px)); top: 29px; display: flex; align-items: flex-start; color: black; text-decoration: none; }
+    .brand img { width: 170px; height: 143px; }
+    .brand strong { display: block; position: relative; margin: 21px 0 0 -31px; font: 700 25px/25px poppins-semibold, Arial, sans-serif; text-transform: uppercase; }
+    .masthead > div { position: absolute; left: min(calc(70% - 41px), calc(100% - 476px)); top: 55px; width: 460px; }
+    .site-menu { display: grid; grid-template-columns: auto auto auto auto; gap: 8px; }
+    .site-menu a { display: grid; place-items: center; height: 41px; background: #3f7652; color: white; border: 1px solid #3f7652; font: 16px/1 avenir-lt-w01_85-heavy1475544, Arial, sans-serif; letter-spacing: .05em; text-decoration: none; }
+    .ministry-off { position: relative; display: grid; place-items: center; height: 41px; border: 1px solid #819287; color: #536759; font: 16px avenir-lt-w01_85-heavy1475544,Arial,sans-serif; letter-spacing: .05em; cursor: default; }
+    .ministry-off small { position: absolute; bottom: 100%; right: 0; white-space: nowrap; font: 600 12px/20px Arial,sans-serif; letter-spacing: normal; color: #38573e; }
+    @media(max-width:42rem) { .site-menu { margin-top: 12px; } }
+    .site-menu a[href="/"] { grid-column: 1 / -1; }
+    .site-menu [aria-current], .site-menu a:hover, .site-menu a:focus-visible { background: white; color: #3f7652; border-color: #1b5b3f; }
+    .social { display: flex; justify-content: center; gap: 5px; margin-top: 13px; }
+    .social img { display: block; width: 25px; height: 25px; }
+    main { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(2rem,7vw,6rem); padding-block: clamp(3rem,8vw,7rem); }
+    .church { width: 100%; height: auto; border: 4px solid #151815; display: block; }
+    h1 { font-size: clamp(2.6rem,5vw,4.3rem); line-height: 1; letter-spacing: -.055em; margin: 0 0 .8rem; }
+    p { margin: 0; color: #47584b; }
+    main nav { display: grid; gap: .7rem; margin-top: 2rem; }
+    main nav a { display: flex; align-items: center; justify-content: space-between; padding: .95rem 1.1rem; border: 1px solid #486d50; color: #38573e; font-weight: bold; text-decoration: none; }
+    main nav a:first-child { background: #486d50; color: white; }
+    main nav a:hover { background: #263f2a; color: white; }
+    main nav a:focus-visible { outline: 3px solid #171717; outline-offset: 3px; }
+    @media (max-width: 54rem) {
+      .masthead { padding: 14px 20px; min-height: 0; display: grid; gap: 12px; justify-items: center; }
+      .site-menu { grid-template-columns: repeat(2,1fr); row-gap: 20px; }
+      .masthead > div { position: static; width: min(460px,100%); }
+      .brand { position: static; align-items: center; }
+      .brand strong { margin: 0 0 0 -12px; font-size: 17px; line-height: 17px; }
+      .wrap { width: min(28rem, 100% - 2.5rem); }
+      .brand img { width: 100px; height: auto; }
+      main { grid-template-columns: 1fr; gap: 2rem; padding-block: 2rem; }
+      section { grid-row: 1; }
+      main nav { margin-top: 1.35rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="masthead">
+    <a class="brand" href="https://www.nhiccag.org/" aria-label="New Hope International Christian Center home">
+      <img src="https://static.wixstatic.com/media/0839df_83e010df80f04bb6b5c087a5edb82c77~mv2.png/v1/fill/w_340,h_286,al_c,q_85/logo.png" alt="" width="200" height="168">
+      <span><strong>New Hope<br>International<br>Christian<br>Center</strong></span>
+    </a>
+      <div>
+        <nav class="site-menu" aria-label="Site">
+          <a href="https://www.nhiccag.org/giving">GIVING</a>
+          <a href="/watch/" aria-current="page">WATCH ONLINE</a>
+          <a href="https://www.nhiccag.org/events">EVENTS</a>
+          <span class="ministry-off" aria-disabled="true">MINISTRIES<small>Under construction ↓</small></span>
+          <a href="/">CONNECT</a>
+        </nav>
+        <nav class="social" aria-label="Social media">
+          <a href="https://www.facebook.com/nhiccag"><img src="https://static.wixstatic.com/media/11062b_366f7fdbcafc4effaeddb0dba92014c1~mv2.png/v1/fill/w_25,h_25,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/11062b_366f7fdbcafc4effaeddb0dba92014c1~mv2.png" alt="Facebook" width="24" height="24"></a>
+          <a href="https://open.spotify.com/show/4JBDdtIOjWhZzZlpD6roxk?si=A4hAK2AITZiYOYTqtbQ-1A&amp;preview=coverart"><img src="https://static.wixstatic.com/media/11062b_76b6d42cdb574d28ba1c78cac5cbc6de~mv2.png/v1/fill/w_25,h_25,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/11062b_76b6d42cdb574d28ba1c78cac5cbc6de~mv2.png" alt="Spotify" width="24" height="24"></a>
+          <a href="https://www.youtube.com/@NewHopeIntCC"><img src="https://static.wixstatic.com/media/11062b_30de4e7217e64dfdadc3ea03beea7b94~mv2.png/v1/fill/w_25,h_25,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/11062b_30de4e7217e64dfdadc3ea03beea7b94~mv2.png" alt="YouTube" width="24" height="24"></a>
+          <a href="https://www.instagram.com/nhiccag?igsh=NGVhN2U2NjQ0Yg%3D%3D&amp;utm_source=qr"><img src="https://static.wixstatic.com/media/11062b_6e9638ad803e4099a6116eb750b5a584~mv2.png/v1/fill/w_25,h_25,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/11062b_6e9638ad803e4099a6116eb750b5a584~mv2.png" alt="Instagram" width="24" height="24"></a>
+        </nav>
+      </div>
+    </div>
+  </header>
+  <main class="wrap" style="display:block">
+    <h1>Watch Online</h1>
+    <p>Sunday worship · 10:00 AM Pacific</p>
+    <iframe id="service" title="NHICC Sunday service" style="width:100%;aspect-ratio:16/9;min-height:200px;border:0;margin:1.5rem 0" allow="encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/live_stream?channel=UCLm5K4UE-mDYoeN4GzCJhMA&amp;enablejsapi=1&amp;origin=https%3A%2F%2Fconnect.nhiccag.org"></iframe>
+    <p id="status" aria-live="polite">Sunday service player</p>
+    <nav aria-label="Service options">
+      <a href="https://www.youtube.com/playlist?list=UULm5K4UE-mDYoeN4GzCJhMA" id="past">Past Services</a>
+      <a href="https://www.youtube.com/@NewHopeIntCC/live">Watch on YouTube</a>
+    </nav>
+  </main>
+  <script>
+    const frame = document.querySelector('#service');
+    function pastServices() {
+      frame.src = 'https://www.youtube-nocookie.com/embed/videoseries?list=UULm5K4UE-mDYoeN4GzCJhMA';
+      document.querySelector('#status').textContent = 'Recent services · Choose a recording from the player’s playlist.';
+    }
+    document.querySelector('#past').addEventListener('click', event => {event.preventDefault(); pastServices(); frame.focus();});
+    function onYouTubeIframeAPIReady() {
+      new YT.Player('service', {events: {onError: pastServices}});
+    }
+  </script>
+  <script src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>

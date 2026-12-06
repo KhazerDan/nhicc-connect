@@ -93,8 +93,8 @@
   <main class="wrap" style="display:block">
     <h1>Watch Online</h1>
     <p>Sunday worship · 10:00 AM Pacific</p>
-    <iframe id="service" title="NHICC Sunday service" style="width:100%;aspect-ratio:16/9;min-height:200px;border:0;margin:1.5rem 0" allow="encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/live_stream?channel=UCLm5K4UE-mDYoeN4GzCJhMA&amp;enablejsapi=1&amp;origin=https%3A%2F%2Fconnect.nhiccag.org"></iframe>
-    <p id="status" aria-live="polite">Sunday service player</p>
+    <iframe id="service" title="NHICC Sunday service" style="width:100%;aspect-ratio:16/9;min-height:200px;border:0;margin:1.5rem 0" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/live_stream?channel=UCLm5K4UE-mDYoeN4GzCJhMA&amp;enablejsapi=1&amp;origin=https%3A%2F%2Fconnect.nhiccag.org"></iframe>
+    <p id="status" aria-live="polite">Waiting for the live service. This page checks automatically.</p>
     <nav aria-label="Service options">
       <a href="https://www.youtube.com/playlist?list=UULm5K4UE-mDYoeN4GzCJhMA" id="past">Past Services</a>
       <a href="https://www.youtube.com/@NewHopeIntCC/live">Watch on YouTube</a>
@@ -102,13 +102,85 @@
   </main>
   <script>
     const frame = document.querySelector('#service');
+    const status = document.querySelector('#status');
+    const channelPlayer = frame.src;
+    let liveId = '';
+    let archiveChosen = false;
+    let checking = false;
+    let player;
+
     function pastServices() {
       frame.src = 'https://www.youtube-nocookie.com/embed/videoseries?list=UULm5K4UE-mDYoeN4GzCJhMA';
-      document.querySelector('#status').textContent = 'Recent services · Choose a recording from the player’s playlist.';
+      status.textContent = archiveChosen ? 'Past services · Choose a recording from the playlist.' :
+        'Showing recent services. This page will switch when the broadcast starts.';
     }
-    document.querySelector('#past').addEventListener('click', event => {event.preventDefault(); pastServices(); frame.focus();});
+
+    document.querySelector('#past').addEventListener('click', event => {
+      event.preventDefault();
+      archiveChosen = true;
+      pastServices();
+      frame.focus();
+    });
+
+    function activeBroadcast(data) {
+      return data?.isLive === true && /^[A-Za-z0-9_-]{11}$/.test(data.video_id) ? data.video_id : '';
+    }
+
+    function showLive(id) {
+      if (archiveChosen || liveId === id) return;
+      liveId = id;
+      frame.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&playsinline=1';
+      status.textContent = 'NHICC is live. If playback does not start, tap Play.';
+    }
+
+    // Ask a fresh channel player for live metadata without interrupting a replay.
+    function checkChannel() {
+      if (document.hidden || archiveChosen || liveId || checking || !window.YT?.Player) return;
+      checking = true;
+      const probe = document.createElement('iframe');
+      probe.title = 'Checking Sunday broadcast status';
+      probe.tabIndex = -1;
+      probe.setAttribute('aria-hidden', 'true');
+      probe.style.cssText = 'position:fixed;left:-10000px;top:0;width:320px;height:200px;border:0;pointer-events:none';
+      probe.src = channelPlayer + '&autoplay=0&check=' + Date.now();
+      document.body.append(probe);
+      let lookup;
+      let sample;
+      function finish() {
+        clearInterval(sample);
+        clearTimeout(deadline);
+        lookup?.destroy();
+        probe.remove();
+        checking = false;
+      }
+      const deadline = setTimeout(finish, 15000);
+      lookup = new YT.Player(probe, {events: {
+        onReady(event) {
+          function inspect() {
+            const id = activeBroadcast(event.target.getVideoData?.());
+            if (id) { showLive(id); finish(); }
+          }
+          sample = setInterval(inspect, 500);
+          inspect();
+        },
+        onError: finish
+      }});
+    }
+
     function onYouTubeIframeAPIReady() {
-      new YT.Player('service', {events: {onError: pastServices}});
+      player = new YT.Player('service', {events: {
+        onReady(event) {
+          const id = activeBroadcast(event.target.getVideoData?.());
+          if (id && !archiveChosen) {
+            liveId = id;
+            status.textContent = 'NHICC is live. Tap Play to watch.';
+          }
+        },
+        onError() { if (!liveId && !archiveChosen) pastServices(); }
+      }});
+      setInterval(checkChannel, 30000);
+      document.addEventListener('visibilitychange', checkChannel);
+      window.addEventListener('online', checkChannel);
     }
   </script>
   <script src="https://www.youtube.com/iframe_api"></script>

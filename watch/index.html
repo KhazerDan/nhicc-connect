@@ -69,6 +69,11 @@
     #service-picker button:hover, #service-picker button[aria-current="true"] { border-color: #38573e; background: #edf3ee; }
     #service-picker button:focus-visible { outline: 2px solid #38573e; }
     #service-picker img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #edf3ee; }
+      [hidden] { display: none !important; }
+    #offline { width: 100%; position: relative; padding: 0; border: 0; margin: 1.5rem 0; cursor: pointer; background: #263f2a; color: white; }
+    #offline img { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; opacity: .55; }
+    #offline strong { position: absolute; inset: 0; display: grid; place-items: center; padding: 1rem; font-size: clamp(1.4rem,4vw,3rem); text-shadow: 0 1px 4px black; }
+    #live { background: #ad2430; color: white; padding: .8rem 1rem; border: 0; font: inherit; font-weight: bold; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -98,9 +103,11 @@
   <main class="wrap" style="display:block">
     <h1>Watch Online</h1>
     <p>Sunday worship · 10:00 AM Pacific</p>
+    <button id="offline" hidden><img alt=""><strong>Check out our past livestreams</strong></button>
     <iframe id="service" title="NHICC Sunday service" style="width:100%;aspect-ratio:16/9;min-height:200px;border:0;margin:1.5rem 0" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/live_stream?channel=UCLm5K4UE-mDYoeN4GzCJhMA&amp;enablejsapi=1&amp;origin=https%3A%2F%2Fconnect.nhiccag.org"></iframe>
     <p id="status" aria-live="polite">Waiting for the live service. This page checks automatically.</p>
     <nav aria-label="Service options">
+      <button type="button" id="live" hidden>LIVE · Watch now</button>
       <a href="https://www.youtube.com/playlist?list=PLCvoph-bhBnNLj_RQziglMms29ENiAflq" id="past" aria-controls="archive-options" aria-expanded="false">Past Services</a>
       <div id="archive-options" hidden>
         <strong id="archive-label">Choose a past service</strong>
@@ -116,12 +123,53 @@
     let liveId = '';
     let archiveChosen = false;
     let checking = false;
-    let player;
+    const liveButton = document.querySelector('#live');
+    const offline = document.querySelector('#offline');
+    let listing;
+    let showing = '';
+    let watchingRecording = false;
+    function showVideo(id, autoplay) {
+      offline.hidden = true;
+      frame.hidden = false;
+      showing = id;
+      frame.src = 'https://www.youtube-nocookie.com/embed/' + id + '?playsinline=1&autoplay=' + Number(autoplay);
+    }
+    function renderBroadcast() {
+      liveButton.hidden = !liveId;
+      if (archiveChosen && watchingRecording) return;
+      if (liveId) {
+        if (showing !== liveId) showVideo(liveId, true);
+        status.textContent = 'NHICC is live. If playback does not start, tap Play.';
+      } else if (listing?.upcoming?.video) {
+        const next = listing.upcoming;
+        if (showing !== next.video || frame.hidden) showVideo(next.video, false);
+        status.textContent = 'Scheduled service · ' + next.title;
+      } else if (listing) {
+        if (!frame.hidden) frame.src = 'about:blank';
+        frame.hidden = true;
+        showing = '';
+        offline.hidden = false;
+        status.textContent = 'No livestream is scheduled.';
+      }
+    }
+    liveButton.addEventListener('click', () => {
+      if (!liveId) return;
+      archiveChosen = watchingRecording = false;
+      setPickerOpen(false);
+      showVideo(liveId, true);
+      renderBroadcast();
+      frame.focus();
+    });
+    offline.addEventListener('click', () => { if (options.hidden) past.click(); else picker.firstElementChild?.focus(); });
 
     const picker = document.querySelector('#service-picker');
     const options = document.querySelector('#archive-options');
     const past = document.querySelector('#past');
     function playRecording(video, title) {
+      watchingRecording = true;
+      frame.hidden = false;
+      offline.hidden = true;
+      showing = video;
       frame.src = 'https://www.youtube-nocookie.com/embed/' + video +
         '?list=PLCvoph-bhBnNLj_RQziglMms29ENiAflq&playsinline=1&autoplay=' + (archiveChosen ? '1' : '0');
       status.textContent = archiveChosen ? 'Past service · ' + title :
@@ -153,7 +201,7 @@
     }
 
     let archiveRequest = 0;
-    async function pastServices() {
+    async function pastServices(open = false) {
       const request = ++archiveRequest;
       // Bot commits update the raw manifest immediately, even without a Pages rebuild.
       let services;
@@ -166,40 +214,34 @@
           if (!response.ok) continue;
           const entry = await response.json();
           services = entry.services?.filter(item => /^[A-Za-z0-9_-]{11}$/.test(item.video) && item.title);
-          if (services?.length) break;
+          if (services?.length) { listing = entry; break; }
         } catch { /* Try the published copy when GitHub is unavailable. */ }
       }
-      if (request !== archiveRequest || (liveId && !archiveChosen)) return;
+      if (request !== archiveRequest) return;
       if (!services?.length) {
-        status.textContent = 'The recording could not load. Tap Past Services to try again.';
+        if (open) status.textContent = 'The recording could not load. Tap Past Services to try again.';
         return;
       }
-      picker.replaceChildren(...services.map(recordingChoice));
-      if (archiveChosen) setPickerOpen(true);
-      else playRecording(services[0].video, services[0].title);
+      if (!picker.childElementCount || (options.hidden && !watchingRecording)) picker.replaceChildren(...services.map(recordingChoice));
+      offline.querySelector('img').src = 'https://i.ytimg.com/vi/' + services[0].video + '/hqdefault.jpg';
+      if (open) setPickerOpen(true);
+      renderBroadcast();
     }
 
     past.addEventListener('click', event => {
       event.preventDefault();
       archiveChosen = true;
       if (picker.childElementCount) setPickerOpen(options.hidden);
-      else pastServices();
+      else pastServices(true);
     });
 
     function activeBroadcast(data) {
       return data?.isLive === true && /^[A-Za-z0-9_-]{11}$/.test(data.video_id) ? data.video_id : '';
     }
 
-    function showLive(id) {
-      if (archiveChosen || liveId === id) return;
-      liveId = id;
-      frame.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&playsinline=1';
-      status.textContent = 'NHICC is live. If playback does not start, tap Play.';
-    }
-
     // Ask a fresh channel player for live metadata without interrupting a replay.
     function checkChannel() {
-      if (document.hidden || archiveChosen || liveId || checking || !window.YT?.Player) return;
+      if (document.hidden || checking || !window.YT?.Player) return;
       checking = true;
       const probe = document.createElement('iframe');
       probe.title = 'Checking Sunday broadcast status';
@@ -210,7 +252,9 @@
       document.body.append(probe);
       let lookup;
       let sample;
+      let observed = false;
       function finish() {
+        if (!observed) { liveId = ''; renderBroadcast(); }
         clearInterval(sample);
         clearTimeout(deadline);
         lookup?.destroy();
@@ -222,7 +266,7 @@
         onReady(event) {
           function inspect() {
             const id = activeBroadcast(event.target.getVideoData?.());
-            if (id) { showLive(id); finish(); }
+            if (id) { observed = true; if (liveId !== id && !watchingRecording) showing = ''; liveId = id; renderBroadcast(); finish(); }
           }
           sample = setInterval(inspect, 500);
           inspect();
@@ -232,20 +276,13 @@
     }
 
     function onYouTubeIframeAPIReady() {
-      player = new YT.Player('service', {events: {
-        onReady(event) {
-          const id = activeBroadcast(event.target.getVideoData?.());
-          if (id && !archiveChosen) {
-            liveId = id;
-            status.textContent = 'NHICC is live. Tap Play to watch.';
-          }
-        },
-        onError() { if (!liveId && !archiveChosen) pastServices(); }
-      }});
+      checkChannel();
       setInterval(checkChannel, 30000);
       document.addEventListener('visibilitychange', checkChannel);
       window.addEventListener('online', checkChannel);
     }
+    pastServices();
+    setInterval(() => { if (!document.hidden) pastServices(); }, 300000);
   </script>
   <script src="https://www.youtube.com/iframe_api"></script>
 </body>

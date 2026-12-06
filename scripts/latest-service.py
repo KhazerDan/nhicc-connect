@@ -20,15 +20,18 @@ def named_values(tree, key):
             yield from named_values(value, key)
 
 
-def completed_services(html):
+def service_manifest(html):
     match = re.search(r'var ytInitialData\s*=\s*', html)
     data, _ = json.JSONDecoder().raw_decode(html[match.end():])
     recordings = []
+    upcoming = None
     for item in named_values(data['contents'], 'lockupViewModel'):
         video = item.get('contentId', '')
         if not re.fullmatch(r'[A-Za-z0-9_-]{11}', video):
             continue
-        badges = named_values(item.get('contentImage'), 'thumbnailBadgeViewModel')
+        badges = list(named_values(item.get('contentImage'), 'thumbnailBadgeViewModel'))
+        if upcoming is None and any(b.get('text', '').lower() == 'upcoming' for b in badges):
+            upcoming = {'video': video, 'title': item['metadata']['lockupMetadataViewModel']['title']['content']}
         if not any(re.fullmatch(r'\d+(?::\d\d){1,2}', b.get('text', '')) for b in badges):
             continue
         for label in named_values(item.get('metadata'), 'accessibilityLabel'):
@@ -39,13 +42,14 @@ def completed_services(html):
                 break
     if not recordings:
         raise RuntimeError('YouTube did not return a dated, completed service')
-    return [service for _, service in sorted(recordings, key=lambda entry: entry[0])]
+    services = [service for _, service in sorted(recordings, key=lambda entry: entry[0])]
+    return {'video': services[0]['video'], 'services': services, 'upcoming': upcoming}
 
 
 if __name__ == '__main__':
     request = Request(f'https://www.youtube.com/playlist?list={PLAYLIST}&hl=en',
                       headers={'User-Agent': 'Mozilla/5.0', 'Accept-Language': 'en-US,en'})
     with urlopen(request, timeout=30) as response:
-        services = completed_services(response.read().decode())
-    Path('watch/latest.json').write_text(json.dumps({'video': services[0]['video'], 'services': services}) + '\n')
-    print('Completed services:', len(services))
+        manifest = service_manifest(response.read().decode())
+    Path('watch/latest.json').write_text(json.dumps(manifest) + '\n')
+    print('Completed services:', len(manifest['services']))

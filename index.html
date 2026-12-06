@@ -9,7 +9,7 @@
     body { margin: 0; color: #151815; background: white; font: 1rem/1.45 Arial, sans-serif; }
     .wrap { width: min(64rem, 100% - 3rem); margin-inline: auto; }
     header { border-bottom: 1px solid #dadfd9; }
-    .brand { display: flex; align-items: center; padding-block: 1.4rem; gap: .35rem; }
+    .brand { text-decoration: none; color: inherit; display: flex; align-items: center; padding-block: 1.4rem; gap: .35rem; }
     .brand img { width: 5.75rem; height: auto; }
     .brand strong { font-size: .98rem; line-height: 1; text-transform: uppercase; letter-spacing: -.035em; }
     main { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(2rem,7vw,6rem); padding-block: clamp(3rem,8vw,7rem); }
@@ -33,10 +33,10 @@
 </head>
 <body>
   <header>
-    <div class="brand wrap">
+    <a class="brand wrap" href="https://www.nhiccag.org/" aria-label="New Hope International Christian Center home">
       <img src="https://static.wixstatic.com/media/0839df_83e010df80f04bb6b5c087a5edb82c77~mv2.png/v1/fill/w_200,h_168,al_c,q_85/logo.png" alt="" width="200" height="168">
       <strong>New Hope<br>International<br>Christian Center</strong>
-    </div>
+    </a>
   </header>
   <main class="wrap">
     <img class="church" src="https://static.wixstatic.com/media/0839df_2080494b4f7846df80989acfb6b2725b~mv2.jpg/v1/fill/w_780,h_660,al_c,q_82/church.jpg" alt="New Hope’s church and welcome sign on Pioneer Boulevard" width="780" height="660">

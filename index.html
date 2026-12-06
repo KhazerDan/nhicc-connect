@@ -6,24 +6,48 @@
   <title>NHICC Connect</title>
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; background: #fbfaf7; color: #152b44; font: 1rem/1.5 system-ui, sans-serif; }
-    main { max-width: 27rem; margin: 12vh auto; padding: 1.5rem; }
-    p { margin: 0; }
-    h1 { margin: .4rem 0 2rem; line-height: 1.15; }
-    nav { display: grid; gap: .85rem; }
-    a { padding: 1rem; border-radius: .6rem; background: #173452; color: white; text-align: center; text-decoration: none; font-weight: 650; }
-    a:hover { background: #254b70; }
-    a:focus-visible { outline: 3px solid #946100; outline-offset: 3px; }
+    body { margin: 0; color: #151815; background: white; font: 1rem/1.45 Arial, sans-serif; }
+    .wrap { width: min(64rem, 100% - 3rem); margin-inline: auto; }
+    header { border-bottom: 1px solid #dadfd9; }
+    .brand { display: flex; align-items: center; padding-block: 1.4rem; gap: .35rem; }
+    .brand img { width: 5.75rem; height: auto; }
+    .brand strong { font-size: .98rem; line-height: 1; text-transform: uppercase; letter-spacing: -.035em; }
+    main { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(2rem,7vw,6rem); padding-block: clamp(3rem,8vw,7rem); }
+    .church { width: 100%; height: auto; border: 4px solid #151815; display: block; }
+    h1 { font-size: clamp(2.6rem,5vw,4.3rem); line-height: 1; letter-spacing: -.055em; margin: 0 0 .8rem; }
+    p { margin: 0; color: #47584b; }
+    nav { display: grid; gap: .7rem; margin-top: 2rem; }
+    nav a { display: flex; align-items: center; justify-content: space-between; padding: .95rem 1.1rem; border: 1px solid #486d50; color: #38573e; font-weight: bold; text-decoration: none; }
+    nav a:first-child { background: #486d50; color: white; }
+    nav a:hover { background: #263f2a; color: white; }
+    nav a:focus-visible { outline: 3px solid #171717; outline-offset: 3px; }
+    @media (max-width: 42rem) {
+      .wrap { width: min(28rem, 100% - 2.5rem); }
+      .brand { padding-block: .85rem; }
+      .brand img { width: 4.6rem; }
+      main { grid-template-columns: 1fr; gap: 2rem; padding-block: 2rem; }
+      section { grid-row: 1; }
+      nav { margin-top: 1.35rem; }
+    }
   </style>
 </head>
 <body>
-  <main>
-    <p>New Hope International Christian Center</p>
-    <h1>Welcome to New Hope!</h1>
-    <nav aria-label="NHICC Connect">
-      <a href="https://app.churchai.com/forms/6a7b83b95d4e66453f512b3b/sunday-service-check-in">Sunday Service Check In</a>
-      <a href="https://app.churchai.com/give/nhicc">Give onto the Lord!</a>
-    </nav>
+  <header>
+    <div class="brand wrap">
+      <img src="https://static.wixstatic.com/media/0839df_83e010df80f04bb6b5c087a5edb82c77~mv2.png/v1/fill/w_200,h_168,al_c,q_85/logo.png" alt="" width="200" height="168">
+      <strong>New Hope<br>International<br>Christian Center</strong>
+    </div>
+  </header>
+  <main class="wrap">
+    <img class="church" src="https://static.wixstatic.com/media/0839df_2080494b4f7846df80989acfb6b2725b~mv2.jpg/v1/fill/w_780,h_660,al_c,q_82/church.jpg" alt="New Hope’s church and welcome sign on Pioneer Boulevard" width="780" height="660">
+    <section>
+      <h1>Welcome to<br>New Hope!</h1>
+      <p>Sunday worship · 10:00 AM</p>
+      <nav aria-label="NHICC Connect">
+        <a href="https://app.churchai.com/forms/6a7b83b95d4e66453f512b3b/sunday-service-check-in">Sunday Service Check In<span aria-hidden="true">→</span></a>
+        <a href="https://app.churchai.com/give/nhicc">Give onto the Lord!<span aria-hidden="true">→</span></a>
+      </nav>
+    </section>
   </main>
 </body>
 </html>

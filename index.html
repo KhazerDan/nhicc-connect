@@ -25,15 +25,21 @@
     * { box-sizing: border-box; }
     body { margin: 0; color: #151815; background: white; font: 1rem/1.45 Arial, sans-serif; }
     .wrap { width: min(64rem, 100% - 3rem); margin-inline: auto; }
-    .masthead { width: min(72rem, 100% - 2.5rem); margin: auto; padding-block: 2rem; display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
-    .site-menu { display: grid; grid-template-columns: repeat(3,auto); gap: .4rem; }
-    .site-menu a { padding: .65rem .8rem; background: #4d7355; color: white; border: 1px solid #4d7355; text-align: center; font-weight: bold; text-decoration: none; }
-    .site-menu [aria-current] { grid-column: 1 / -1; background: white; color: #47684e; }
-    .social { display: flex; justify-content: center; gap: .55rem; margin-top: .65rem; }
-    .social img { display: block; }
-    .brand { text-decoration: none; color: inherit; display: flex; align-items: center; padding-block: 0; gap: .35rem; }
-    .brand img { width: 5.75rem; height: auto; }
-    .brand strong { display: block; font-size: clamp(1rem, 2vw, 1.45rem); line-height: 1; text-transform: uppercase; letter-spacing: -.035em; }
+@font-face {font-family: 'poppins-semibold'; font-style: normal; font-weight: 700; src: url('https://static.parastorage.com/tag-bundler/api/v1/fonts-cache/googlefont/woff2/s/poppins/v5/aDjpMND83pDErGXlVEr-Sfk_vArhqVIZ0nv9q090hN8.woff2') format('woff2');font-display: swap;
+}
+@font-face {font-family: 'avenir-lt-w01_85-heavy1475544'; font-style: normal; font-weight: 400; src: url('https://static.parastorage.com/fonts/v2/74290729-59ae-4129-87d0-2eec3974dce1/v1/avenir-lt-w05_85-heavy.woff2') format('woff2'); unicode-range: U+0100-012B, U+012E-0130, U+0132-0137, U+0139-0149, U+014C-0151, U+0154-015F, U+0162-0177, U+0179-017C, U+0218-021B, U+02C9, U+02D8-02D9, U+02DB, U+02DD, U+0394, U+03A9, U+03BC, U+03C0, U+1E9E, U+20B9-20BA, U+20BC-20BD, U+2113, U+2126, U+212E, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+2219-221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+F8FF, U+FB01-FB02;font-display: swap;
+}
+    .masthead { position: relative; min-height: 224px; background: white; }
+    .brand { position: absolute; left: max(-20px, calc(40% - 450px)); top: 29px; display: flex; align-items: flex-start; color: black; text-decoration: none; }
+    .brand img { width: 170px; height: 143px; }
+    .brand strong { display: block; position: relative; margin: 21px 0 0 -31px; font: 700 25px/25px poppins-semibold, Arial, sans-serif; text-transform: uppercase; }
+    .masthead > div { position: absolute; left: min(calc(70% - 41px), calc(100% - 335px)); top: 55px; width: 319px; }
+    .site-menu { display: grid; grid-template-columns: 88fr 93fr 122fr; gap: 8px; }
+    .site-menu a { display: grid; place-items: center; height: 41px; background: #3f7652; color: white; border: 1px solid #3f7652; font: 16px/1 avenir-lt-w01_85-heavy1475544, Arial, sans-serif; letter-spacing: .05em; text-decoration: none; }
+    .site-menu [aria-current] { grid-column: 1 / -1; }
+    .site-menu [aria-current], .site-menu a:hover, .site-menu a:focus-visible { background: white; color: #3f7652; border-color: #1b5b3f; }
+    .social { display: flex; justify-content: center; gap: 5px; margin-top: 13px; }
+    .social img { display: block; width: 25px; height: 25px; }
     main { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(2rem,7vw,6rem); padding-block: clamp(3rem,8vw,7rem); }
     .church { width: 100%; height: auto; border: 4px solid #151815; display: block; }
     h1 { font-size: clamp(2.6rem,5vw,4.3rem); line-height: 1; letter-spacing: -.055em; margin: 0 0 .8rem; }
@@ -44,12 +50,12 @@
     main nav a:hover { background: #263f2a; color: white; }
     main nav a:focus-visible { outline: 3px solid #171717; outline-offset: 3px; }
     @media (max-width: 42rem) {
-      .masthead { padding-block: .75rem; }
-      .masthead > div { width: 100%; }
-      .site-menu a { font-size: .85rem; padding-inline: .25rem; }
+      .masthead { padding: 14px 20px; min-height: 0; display: grid; gap: 12px; justify-items: center; }
+      .masthead > div { position: static; width: min(319px,100%); }
+      .brand { position: static; align-items: center; }
+      .brand strong { margin: 0 0 0 -12px; font-size: 17px; line-height: 17px; }
       .wrap { width: min(28rem, 100% - 2.5rem); }
-      .brand { padding-block: .85rem; }
-      .brand img { width: 4.6rem; }
+      .brand img { width: 100px; height: auto; }
       main { grid-template-columns: 1fr; gap: 2rem; padding-block: 2rem; }
       section { grid-row: 1; }
       main nav { margin-top: 1.35rem; }
@@ -60,7 +66,7 @@
   <header>
     <div class="masthead">
     <a class="brand" href="https://www.nhiccag.org/" aria-label="New Hope International Christian Center home">
-      <img src="https://static.wixstatic.com/media/0839df_83e010df80f04bb6b5c087a5edb82c77~mv2.png/v1/fill/w_200,h_168,al_c,q_85/logo.png" alt="" width="200" height="168">
+      <img src="https://static.wixstatic.com/media/0839df_83e010df80f04bb6b5c087a5edb82c77~mv2.png/v1/fill/w_340,h_286,al_c,q_85/logo.png" alt="" width="200" height="168">
       <span><strong>New Hope<br>International<br>Christian<br>Center</strong></span>
     </a>
       <div>

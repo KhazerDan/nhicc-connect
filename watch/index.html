@@ -64,7 +64,11 @@
       section { grid-row: 1; }
       main nav { margin-top: 1.35rem; }
     }
-      #service-picker { width: 100%; margin-top: .4rem; padding: .75rem; font: inherit; color: #263f2a; background: white; border: 1px solid #486d50; }
+    #service-picker { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: .8rem; max-height: 60vh; overflow-y: auto; padding: .4rem; }
+    #service-picker button { display: grid; align-content: start; gap: .45rem; padding: .5rem; border: 1px solid #b4c2b7; background: white; color: #263f2a; font: inherit; text-align: left; cursor: pointer; }
+    #service-picker button:hover, #service-picker button[aria-current="true"] { border-color: #38573e; background: #edf3ee; }
+    #service-picker button:focus-visible { outline: 2px solid #38573e; }
+    #service-picker img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #edf3ee; }
   </style>
 </head>
 <body>
@@ -99,8 +103,8 @@
     <nav aria-label="Service options">
       <a href="https://www.youtube.com/playlist?list=PLCvoph-bhBnNLj_RQziglMms29ENiAflq" id="past" aria-controls="archive-options" aria-expanded="false">Past Services</a>
       <div id="archive-options" hidden>
-        <label for="service-picker">Choose a past service</label>
-        <select id="service-picker"></select>
+        <strong id="archive-label">Choose a past service</strong>
+        <div id="service-picker" role="group" aria-labelledby="archive-label"></div>
       </div>
       <a href="https://www.youtube.com/@NewHopeIntCC/live">Watch on YouTube</a>
     </nav>
@@ -117,13 +121,36 @@
     const picker = document.querySelector('#service-picker');
     const options = document.querySelector('#archive-options');
     const past = document.querySelector('#past');
-    function playRecording(video) {
+    function playRecording(video, title) {
       frame.src = 'https://www.youtube-nocookie.com/embed/' + video +
         '?list=PLCvoph-bhBnNLj_RQziglMms29ENiAflq&playsinline=1&autoplay=' + (archiveChosen ? '1' : '0');
-      status.textContent = archiveChosen ? 'Past service · ' + picker.selectedOptions[0].text :
+      status.textContent = archiveChosen ? 'Past service · ' + title :
         'Showing the latest completed service. This page will switch when the broadcast starts.';
     }
-    picker.addEventListener('change', () => playRecording(picker.value));
+    function recordingChoice(item) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      const image = document.createElement('img');
+      image.loading = 'lazy';
+      image.alt = '';
+      image.src = 'https://i.ytimg.com/vi/' + item.video + '/hqdefault.jpg';
+      button.append(image, document.createTextNode(item.title));
+      button.addEventListener('click', () => {
+        picker.querySelector('[aria-current]')?.removeAttribute('aria-current');
+        button.setAttribute('aria-current', 'true');
+        playRecording(item.video, item.title);
+        setPickerOpen(false);
+        frame.focus();
+        frame.scrollIntoView({ block: 'center' });
+      });
+      return button;
+    }
+
+    function setPickerOpen(open) {
+      options.hidden = !open;
+      past.setAttribute('aria-expanded', String(open));
+      if (open) (picker.querySelector('[aria-current]') || picker.firstElementChild)?.focus();
+    }
 
     let archiveRequest = 0;
     async function pastServices() {
@@ -147,25 +174,16 @@
         status.textContent = 'The recording could not load. Tap Past Services to try again.';
         return;
       }
-      picker.replaceChildren(...services.map(item => new Option(item.title, item.video)));
-      playRecording(picker.value);
-      if (archiveChosen) {
-        options.hidden = false;
-        past.setAttribute('aria-expanded', 'true');
-        picker.focus();
-      }
+      picker.replaceChildren(...services.map(recordingChoice));
+      if (archiveChosen) setPickerOpen(true);
+      else playRecording(services[0].video, services[0].title);
     }
 
     past.addEventListener('click', event => {
       event.preventDefault();
-      if (archiveChosen && picker.length) {
-        options.hidden = !options.hidden;
-        past.setAttribute('aria-expanded', String(!options.hidden));
-        if (!options.hidden) picker.focus();
-        return;
-      }
       archiveChosen = true;
-      pastServices();
+      if (picker.childElementCount) setPickerOpen(options.hidden);
+      else pastServices();
     });
 
     function activeBroadcast(data) {

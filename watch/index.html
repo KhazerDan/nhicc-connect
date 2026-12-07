@@ -96,7 +96,14 @@
     const frame = document.querySelector('#service');
     const status = document.querySelector('#status');
     const channelPlayer = frame.src;
-    let liveId = '';
+    let playerLiveId = '';
+    let lastLiveSignal = 0;
+    function currentLiveId() {
+      if (playerLiveId && Date.now() - lastLiveSignal < 90000) return playerLiveId;
+      const id = listing?.live?.video;
+      return /^[A-Za-z0-9_-]{11}$/.test(id || '') &&
+        Date.now() / 1000 - listing.liveCheckedAt < 1200 ? id : '';
+    }
     let archiveChosen = false;
     let checking = false;
     const liveButton = document.querySelector('#live');
@@ -110,17 +117,22 @@
       showing = id;
       frame.src = 'https://www.youtube-nocookie.com/embed/' + id + '?playsinline=1&autoplay=' + Number(autoplay);
     }
+    let wasLive = false;
     function renderBroadcast() {
+      const liveId = currentLiveId();
       liveButton.hidden = !liveId;
       if (archiveChosen && watchingRecording) return;
       if (liveId) {
-        if (showing !== liveId) showVideo(liveId, true);
+        if (!wasLive || showing !== liveId) showVideo(liveId, true);
+        wasLive = true;
         status.textContent = 'NHICC is live. If playback does not start, tap Play.';
       } else if (listing?.upcoming?.video) {
+        wasLive = false;
         const next = listing.upcoming;
         if (showing !== next.video || frame.hidden) showVideo(next.video, false);
         status.textContent = 'Scheduled service · ' + next.title;
       } else if (listing) {
+        wasLive = false;
         if (!frame.hidden) frame.src = 'about:blank';
         frame.hidden = true;
         showing = '';
@@ -129,6 +141,7 @@
       }
     }
     liveButton.addEventListener('click', () => {
+      const liveId = currentLiveId();
       if (!liveId) return;
       archiveChosen = watchingRecording = false;
       setPickerOpen(false);
@@ -186,7 +199,7 @@
         './latest.json'
       ]) {
         try {
-          const response = await fetch(source, { cache: 'no-cache', signal: AbortSignal.timeout(5000) });
+          const response = await fetch(source + '?minute=' + Math.floor(Date.now() / 60000), { cache: 'no-cache', signal: AbortSignal.timeout(5000) });
           if (!response.ok) continue;
           const entry = await response.json();
           services = entry.services?.filter(item => /^[A-Za-z0-9_-]{11}$/.test(item.video) && item.title);
@@ -216,6 +229,7 @@
     }
 
     // Ask a fresh channel player for live metadata without interrupting a replay.
+    let probeScheduled = true;
     function checkChannel() {
       if (document.hidden || checking || !window.YT?.Player) return;
       checking = true;
@@ -224,13 +238,20 @@
       probe.tabIndex = -1;
       probe.setAttribute('aria-hidden', 'true');
       probe.style.cssText = 'position:fixed;left:-10000px;top:0;width:320px;height:200px;border:0;pointer-events:none';
-      probe.src = channelPlayer + '&autoplay=0&check=' + Date.now();
+      const scheduled = listing?.upcoming?.video;
+      const target = probeScheduled && /^[A-Za-z0-9_-]{11}$/.test(scheduled || '')
+        ? channelPlayer.replace(/live_stream\?channel=[^&]+/, scheduled + '?playsinline=1')
+        : channelPlayer;
+      probeScheduled = !probeScheduled;
+      probe.src = target + '&autoplay=0&check=' + Date.now();
       document.body.append(probe);
       let lookup;
       let sample;
-      let observed = false;
+      let finished = false;
       function finish() {
-        if (!observed) { liveId = ''; renderBroadcast(); }
+        if (finished) return;
+        finished = true;
+        renderBroadcast();
         clearInterval(sample);
         clearTimeout(deadline);
         lookup?.destroy();
@@ -242,7 +263,12 @@
         onReady(event) {
           function inspect() {
             const id = activeBroadcast(event.target.getVideoData?.());
-            if (id) { observed = true; if (liveId !== id && !watchingRecording) showing = ''; liveId = id; renderBroadcast(); finish(); }
+            if (id) {
+              if (currentLiveId() !== id && !watchingRecording) showing = '';
+              playerLiveId = id;
+              lastLiveSignal = Date.now();
+              finish();
+            }
           }
           sample = setInterval(inspect, 500);
           inspect();
@@ -258,7 +284,7 @@
       window.addEventListener('online', checkChannel);
     }
     pastServices();
-    setInterval(() => { if (!document.hidden) pastServices(); }, 300000);
+    setInterval(() => { if (!document.hidden) pastServices(); }, 60000);
   </script>
   <script src="https://www.youtube.com/iframe_api"></script>
 </body>

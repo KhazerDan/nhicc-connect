@@ -49,6 +49,14 @@
     #offline img { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; opacity: .55; }
     #offline strong { position: absolute; inset: 0; display: grid; place-items: center; padding: 1rem; font-size: clamp(1.4rem,4vw,3rem); text-shadow: 0 1px 4px black; }
     #live { background: #ad2430; color: white; padding: .8rem 1rem; border: 0; font: inherit; font-weight: bold; cursor: pointer; }
+    #broadcast.with-chat { display:grid; gap:1rem; margin:1.5rem 0; align-items:start; }
+    #broadcast.with-chat #service { margin:0; }
+    #service { width:100%; aspect-ratio:16/9; min-height:200px; border:0; margin:1.5rem 0; }
+    #chat-frame { display:block; width:100%; height:24rem; border:1px solid #b4c2b7; }
+    #chat-link { display:inline-flex; align-items:center; min-height:44px; color:#38573e; font-weight:bold; }
+    @media (min-width:56rem) and (pointer:fine) {
+      #broadcast.with-chat { grid-template-columns:minmax(0,2fr) minmax(280px,1fr); }
+    }
   </style>
   <link rel="stylesheet" href="/header.css?v=3">
 </head>
@@ -80,7 +88,13 @@
     <h1>Watch Online</h1>
     <p>Sunday worship · 10:00 AM Pacific</p>
     <button id="offline" hidden><img alt=""><strong>Check out our past livestreams</strong></button>
-    <iframe id="service" title="NHICC Sunday service" style="width:100%;aspect-ratio:16/9;min-height:200px;border:0;margin:1.5rem 0" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/live_stream?channel=UCLm5K4UE-mDYoeN4GzCJhMA&amp;enablejsapi=1&amp;origin=https%3A%2F%2Fconnect.nhiccag.org"></iframe>
+    <div id="broadcast">
+    <iframe id="service" title="NHICC Sunday service" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/live_stream?channel=UCLm5K4UE-mDYoeN4GzCJhMA&amp;enablejsapi=1&amp;origin=https%3A%2F%2Fconnect.nhiccag.org"></iframe>
+    <aside id="live-chat" aria-label="Live chat" hidden>
+      <iframe id="chat-frame" title="YouTube live chat for this service" hidden referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      <a id="chat-link" target="_blank" rel="noopener">Join chat on YouTube ↗</a>
+    </aside>
+    </div>
     <p id="status" aria-live="polite">Waiting for the live service. This page checks automatically.</p>
     <nav aria-label="Service options">
       <button type="button" id="live" hidden>LIVE · Watch now</button>
@@ -117,10 +131,29 @@
       showing = id;
       frame.src = 'https://www.youtube-nocookie.com/embed/' + id + '?playsinline=1&autoplay=' + Number(autoplay);
     }
+    const chat = document.querySelector('#live-chat');
+    const chatFrame = document.querySelector('#chat-frame');
+    const chatLink = document.querySelector('#chat-link');
+    const desktopChat = matchMedia('(min-width:56rem) and (pointer:fine)');
+    function updateChat(id) {
+      chat.hidden = !id;
+      document.querySelector('#broadcast').classList.toggle('with-chat', Boolean(id));
+      if (id) chatLink.href = 'https://www.youtube.com/watch?v=' + id;
+      else chatLink.removeAttribute('href');
+      chatFrame.hidden = !(id && desktopChat.matches);
+      if (chatFrame.hidden) {
+        chatFrame.removeAttribute('src');
+      } else {
+        const address = 'https://www.youtube.com/live_chat?v=' + id + '&embed_domain=' + location.hostname;
+        if (chatFrame.src !== address) chatFrame.src = address;
+      }
+    }
+    desktopChat.addEventListener('change', renderBroadcast);
     let wasLive = false;
     function renderBroadcast() {
       const liveId = currentLiveId();
       liveButton.hidden = !liveId;
+      updateChat(archiveChosen && watchingRecording ? '' : liveId);
       if (archiveChosen && watchingRecording) return;
       if (liveId) {
         if (!wasLive || showing !== liveId) showVideo(liveId, true);
@@ -156,6 +189,7 @@
     const past = document.querySelector('#past');
     function playRecording(video, title) {
       watchingRecording = true;
+      updateChat('');
       frame.hidden = false;
       offline.hidden = true;
       showing = video;
